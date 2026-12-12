@@ -67,9 +67,20 @@ class MainActivity : AppCompatActivity() {
     // ===== Методы класса (не локальные!) =====
     private fun updateDiscount() {
         val dishesText = etDishesCount.text.toString()
-        if (dishesText.isEmpty()) return
 
-        val dishes = dishesText.toIntOrNull() ?: return
+        // проверка на пустое поле
+        if (dishesText.isEmpty()) {
+            radioGroupDiscount.clearCheck()
+            return
+        }
+
+        val dishes = dishesText.toIntOrNull()
+
+        // проверка на некорректное число
+        if (dishes == null || dishes <= 0) {
+            radioGroupDiscount.clearCheck()
+            return
+        }
 
         when {
             dishes in 1..2 -> radioGroupDiscount.check(R.id.rbDiscount3)
@@ -81,7 +92,24 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun calculateTotal() {
-        val orderSum = etOrderSum.text.toString().toDoubleOrNull() ?: 0.0
+        val orderSumText = etOrderSum.text.toString()
+
+        // проверка на пустое поле
+        if (orderSumText.isEmpty()) {
+            tvTipValue.text = "0 ₽"
+            tvTotal.text = "Итого: 0 ₽"
+            return
+        }
+
+        val orderSum = orderSumText.toDoubleOrNull()
+
+        // проверка на некорректное число
+        if (orderSum == null || orderSum <= 0) {
+            tvTipValue.text = "0 ₽"
+            tvTotal.text = "Итого: 0 ₽"
+            return
+        }
+
         val tipPercent = seekBarTip.progress
         val tipValue = orderSum * tipPercent / 100
         tvTipValue.text = "${"%.2f".format(tipValue)} ₽"
